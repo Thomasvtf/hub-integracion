@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🔄 Hub de Integración
 
-## Getting Started
+Orquestador de órdenes desarrollado con **Next.js**, **Prisma** y **PostgreSQL**. Gestiona la validación de inventario de forma transaccional y coordina la comunicación con servicios externos (**Go** y **PHP**), registrando logs detallados para permitir reintentos selectivos ante fallos.
 
-First, run the development server:
+## 🛠️ Stack Tecnológico
 
-```bash
+* **Framework:** Next.js (App Router) & TypeScript
+* **Base de Datos:** PostgreSQL (alojada en Render)
+* **ORM:** Prisma
+* **Validación:** Zod
+
+## 🚀 Configuración y Ejecución Local
+
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+
+**Configurar variables de entorno:**
+Crea un archivo .env en la raíz del proyecto (basándote en .env.example) con tu cadena de conexión de PostgreSQL en Render:
+
+DATABASE_URL="postgresql://tu_usuario:tu_password@tu_host:5432/tu_base_de_datos"
+
+**Sincronizar esquema y generar cliente Prisma:**
+npx prisma db push
+
+**Poblar datos iniciales (seed):**
+Carga los productos de prueba y enciende los servicios GO y PHP:
+npx tsx prisma/seed.ts
+
+**Iniciar servidor de desarrollo:**
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+El proyecto estará disponible en http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**🏗️ Estructura del Proyecto**
+* **app/: Contiene las rutas de la interfaz y los endpoints de la API.**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+* **lib/: Lógica auxiliar, incluyendo la instancia única de Prisma (lib/prisma.ts).**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+* **prisma/:**
 
-## Learn More
+    * schema.prisma: Definición de las 4 tablas de la base de datos.
 
-To learn more about Next.js, take a look at the following resources:
+    * seed.ts: Script idempotente para poblar datos iniciales.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**⚠️ Logs y Reintentos**
+En caso de fallos en la comunicación con servicios externos (GO o PHP), el sistema registra logs detallados en la tabla LogIntegracion. Esto permite identificar exactamente qué servicio falló y ejecutar reintentos selectivos sin duplicar operaciones exitosas.
