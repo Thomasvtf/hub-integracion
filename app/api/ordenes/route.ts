@@ -101,3 +101,19 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
     }
 }
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const estado = searchParams.get("estado"); // Devuelve texto o null
+
+  const ordenes = await prisma.orden.findMany({
+    where: estado ? { estado } : undefined, // 🔄 Si hay texto filtra; si es null pasa undefined
+    orderBy: { creadaEn: "desc" },
+    include: {
+      producto: true,
+      logs: true,
+    },
+  });
+
+  return NextResponse.json(ordenes, { status: 200 });
+}
