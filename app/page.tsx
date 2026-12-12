@@ -8,18 +8,6 @@ type UsuarioSesion = {
   iniciales: string;
 };
 
-const USUARIOS_DEMO: Record<string, { password: string; perfil: UsuarioSesion }> = {
-  "operador@hub.com": {
-    password: "123",
-    perfil: {
-      nombre: "Laura Gómez",
-      email: "operador@hub.com",
-      rol: "OPERADOR",
-      iniciales: "LG",
-    },
-  },
-};
-
 export default function DashboardOrdenes() {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
   const [emailLogin, setEmailLogin] = useState("operador@hub.com");
@@ -43,16 +31,32 @@ export default function DashboardOrdenes() {
     }
   }, []);
 
-  const iniciarSesion = (e: React.FormEvent) => {
+  const iniciarSesion = async (e: React.FormEvent) => {
     e.preventDefault();
-    const registro = USUARIOS_DEMO[emailLogin.trim().toLowerCase()];
-    if (!registro || registro.password !== passwordLogin) {
-      setErrorLogin("Credenciales inválidas. Usa operador@hub.com (clave: 123).");
-      return;
-    }
     setErrorLogin("");
-    setUsuario(registro.perfil);
-    localStorage.setItem("hub_usuario", JSON.stringify(registro.perfil));
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: emailLogin.trim(),
+          password: passwordLogin,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorLogin(data.error || "Credenciales inválidas.");
+        return;
+      }
+
+      setUsuario(data);
+      localStorage.setItem("omni_usuario", JSON.stringify(data));
+    } catch {
+      setErrorLogin("No se pudo conectar con el servidor.");
+    }
   };
 
   const cerrarSesion = () => {
@@ -232,7 +236,7 @@ export default function DashboardOrdenes() {
               className="w-full p-2.5 rounded-lg bg-surface-container-low border border-outline hover:border-primary text-left text-xs cursor-pointer flex items-center justify-between"
             >
               <div>
-                <p className="font-semibold">Operador · Laura Gómez</p>
+                <p className="font-semibold">Operador · Thomas Vargas</p>
                 <p className="text-[11px] text-on-surface-variant">operador@hub.com · Acceso total</p>
               </div>
               <span className="font-mono text-[10px] text-secondary">Autocompletar</span>
