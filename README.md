@@ -15,25 +15,28 @@ Orquestador de órdenes desarrollado con **Next.js**, **Prisma** y **PostgreSQL*
    ```bash
    npm install
 
-**Configurar variables de entorno:**
+2. **Configurar variables de entorno:**
 Crea un archivo .env en la raíz del proyecto (basándote en .env.example) con tu cadena de conexión de PostgreSQL en Render:
 
     DATABASE_URL="postgresql://tu_usuario:tu_password@tu_host:5432/tu_base_de_datos"
 
-**Sincronizar esquema y generar cliente Prisma:**
+3. **Sincronizar esquema y generar cliente Prisma:**
+    ```bash
     npx prisma db push
 
-**Poblar datos iniciales (seed):**
+4. **Poblar datos iniciales (seed):**
 Carga los productos de prueba y enciende los servicios GO y PHP:
+    ```bash
     npx tsx prisma/seed.ts
 
 > 💡 **Nota sobre los comandos:** `db push` y `seed.ts` solo se ejecutan una vez para inicializar la nube o tras cambiar el esquema. Al clonar en un PC nuevo, basta con correr `npx prisma generate` tras instalar dependencias y usar `npm run dev` en el día a día.
 
-**Iniciar servidor de desarrollo:**
+5. **Iniciar servidor de desarrollo:**
+    ```bash 
     npm run dev
 El proyecto estará disponible en http://localhost:3000.
 
-**🏗️ Estructura del Proyecto**
+## 🏗️ Estructura del Proyecto**
 * **app/: Contiene las rutas de la interfaz y los endpoints de la API.**
 
 * **lib/: Lógica auxiliar, incluyendo la instancia única de Prisma (lib/prisma.ts).**
