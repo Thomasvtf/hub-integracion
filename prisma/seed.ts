@@ -29,6 +29,18 @@ async function main() {
     create: { nombreServicio: "PHP", activo: true },
   });
 
+  await prisma.usuario.upsert({
+    where: { email: "operador@hub.com" },
+    update: {},
+    create: {
+      nombre: "Thomas Vargas",
+      email: "operador@hub.com",
+      password: "123",
+      rol: "OPERADOR",
+      iniciales: "LG",
+    },
+  });
+
   console.log("✅ Base de datos poblada correctamente.");
 }
 

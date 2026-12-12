@@ -9,11 +9,11 @@ type UsuarioSesion = {
 };
 
 const USUARIOS_DEMO: Record<string, { password: string; perfil: UsuarioSesion }> = {
-  "operador@omnipro.com": {
+  "operador@hub.com": {
     password: "123",
     perfil: {
       nombre: "Laura Gómez",
-      email: "operador@omnipro.com",
+      email: "operador@hub.com",
       rol: "OPERADOR",
       iniciales: "LG",
     },
@@ -21,13 +21,11 @@ const USUARIOS_DEMO: Record<string, { password: string; perfil: UsuarioSesion }>
 };
 
 export default function DashboardOrdenes() {
-  // Estado de Autenticación
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
-  const [emailLogin, setEmailLogin] = useState("operador@omnipro.com");
+  const [emailLogin, setEmailLogin] = useState("operador@hub.com");
   const [passwordLogin, setPasswordLogin] = useState("123");
   const [errorLogin, setErrorLogin] = useState("");
 
-  // Estados del Dashboard
   const [ordenes, setOrdenes] = useState<any[]>([]);
   const [servicios, setServicios] = useState<any[]>([]);
   const [latenciaApi, setLatenciaApi] = useState<number>(18);
@@ -39,7 +37,7 @@ export default function DashboardOrdenes() {
   const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
-    const sesionGuardada = localStorage.getItem("omni_usuario");
+    const sesionGuardada = localStorage.getItem("hub_usuario");
     if (sesionGuardada) {
       setUsuario(JSON.parse(sesionGuardada));
     }
@@ -49,17 +47,17 @@ export default function DashboardOrdenes() {
     e.preventDefault();
     const registro = USUARIOS_DEMO[emailLogin.trim().toLowerCase()];
     if (!registro || registro.password !== passwordLogin) {
-      setErrorLogin("Credenciales inválidas. Usa operador@omnipro.com (clave: 123).");
+      setErrorLogin("Credenciales inválidas. Usa operador@hub.com (clave: 123).");
       return;
     }
     setErrorLogin("");
     setUsuario(registro.perfil);
-    localStorage.setItem("omni_usuario", JSON.stringify(registro.perfil));
+    localStorage.setItem("hub_usuario", JSON.stringify(registro.perfil));
   };
 
   const cerrarSesion = () => {
     setUsuario(null);
-    localStorage.removeItem("omni_usuario");
+    localStorage.removeItem("hub_usuario");
   };
 
   const cargarOrdenes = async () => {
@@ -145,6 +143,23 @@ export default function DashboardOrdenes() {
     setProcesando(false);
   };
 
+  const reabastecerStock = async () => {
+    if (!skuSeleccionado || procesando) return;
+    setProcesando(true);
+
+    await fetch("/api/productos", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sku: skuSeleccionado,
+        cantidad: 10,
+      }),
+    });
+
+    await cargarProductos();
+    setProcesando(false);
+  };
+
   const formatearFecha = (orden: any) => {
     if (!orden.creadaEn) return "Sin fecha registrada";
     return new Date(orden.creadaEn).toLocaleString("es-CO", {
@@ -157,7 +172,6 @@ export default function DashboardOrdenes() {
     });
   };
 
-  // Pantalla de Login
   if (!usuario) {
     return (
       <div className="min-h-screen bg-background text-on-background flex items-center justify-center p-4">
@@ -167,7 +181,7 @@ export default function DashboardOrdenes() {
               <span className="material-symbols-outlined">deployed_code</span>
             </div>
             <div>
-              <h1 className="font-headline font-bold text-lg">Omni Pro · Hub de Integración</h1>
+              <h1 className="font-headline font-bold text-lg">Hub de Integración</h1>
               <p className="text-xs text-on-surface-variant">Inicia sesión para gestionar órdenes</p>
             </div>
           </div>
@@ -212,14 +226,14 @@ export default function DashboardOrdenes() {
             <button
               type="button"
               onClick={() => {
-                setEmailLogin("operador@omnipro.com");
+                setEmailLogin("operador@hub.com");
                 setPasswordLogin("123");
               }}
               className="w-full p-2.5 rounded-lg bg-surface-container-low border border-outline hover:border-primary text-left text-xs cursor-pointer flex items-center justify-between"
             >
               <div>
                 <p className="font-semibold">Operador · Laura Gómez</p>
-                <p className="text-[11px] text-on-surface-variant">operador@omnipro.com · Acceso total</p>
+                <p className="text-[11px] text-on-surface-variant">operador@hub.com · Acceso total</p>
               </div>
               <span className="font-mono text-[10px] text-secondary">Autocompletar</span>
             </button>
@@ -229,7 +243,6 @@ export default function DashboardOrdenes() {
     );
   }
 
-  // Cálculos derivados reales para KPIs y contadores
   const totalOrdenes = ordenes.length;
   const ordenesExitosas = ordenes.filter((o) => o.estado === "COMPLETADA").length;
   const ordenesConError = ordenes.filter((o) => o.estado === "CON_ERRORES").length;
@@ -238,7 +251,6 @@ export default function DashboardOrdenes() {
   const tasaExito = totalOrdenes > 0 ? ((ordenesExitosas / totalOrdenes) * 100).toFixed(1) : "0.0";
   const tasaError = totalOrdenes > 0 ? ((ordenesConError / totalOrdenes) * 100).toFixed(1) : "0.0";
 
-  // Filtro real de últimas 24 horas usando creadaEn
   const hace24Horas = Date.now() - 24 * 60 * 60 * 1000;
   const ordenesUltimas24h = ordenes.filter((o) =>
     o.creadaEn ? new Date(o.creadaEn).getTime() >= hace24Horas : true
@@ -264,7 +276,6 @@ export default function DashboardOrdenes() {
 
   return (
     <div className="h-screen overflow-hidden bg-background text-on-background flex flex-col">
-      {/* Navbar Superior */}
       <header className="border-b border-outline bg-surface px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center text-primary">
@@ -295,7 +306,6 @@ export default function DashboardOrdenes() {
             />
           </div>
 
-          {/* Usuario autenticado */}
           <div className="flex items-center gap-2 bg-surface-container border border-outline rounded-full pl-1.5 pr-2 py-1">
             <span className="w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
               {usuario.iniciales}
@@ -316,21 +326,19 @@ export default function DashboardOrdenes() {
       </header>
 
       <main className="max-w-7xl w-full mx-auto p-gutter-lg flex-1 flex flex-col gap-gutter-lg overflow-hidden">
-        {/* 4 Tarjetas KPI */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          {/* KPI 1: Dinámico */}
           {(() => {
             const ultimas = ordenes.slice(0, 6).reverse();
             const maxTotal = Math.max(...ultimas.map((o) => o.total), 1);
             const puntos =
               ultimas.length > 1
                 ? ultimas
-                    .map((o, i) => {
-                      const x = 2 + (i / (ultimas.length - 1)) * 60;
-                      const y = 28 - (o.total / maxTotal) * 22;
-                      return `${x.toFixed(1)},${y.toFixed(1)}`;
-                    })
-                    .join(" ")
+                  .map((o, i) => {
+                    const x = 2 + (i / (ultimas.length - 1)) * 60;
+                    const y = 28 - (o.total / maxTotal) * 22;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                  })
+                  .join(" ")
                 : "2,24 62,24";
 
             return (
@@ -358,7 +366,6 @@ export default function DashboardOrdenes() {
             );
           })()}
 
-          {/* KPI 2: Anillo dinámico */}
           <div className="bg-surface border border-outline rounded-xl p-gutter-md flex flex-col justify-between">
             <div className="flex justify-between items-center">
               <span className="text-xs text-on-surface-variant">Tasa de Éxito</span>
@@ -388,11 +395,9 @@ export default function DashboardOrdenes() {
             </div>
           </div>
 
-          {/* KPI 3 */}
           <div
-            className={`bg-surface rounded-xl p-gutter-md flex flex-col justify-between border ${
-              ordenesConError > 0 ? "border-error/60" : "border-outline"
-            }`}
+            className={`bg-surface rounded-xl p-gutter-md flex flex-col justify-between border ${ordenesConError > 0 ? "border-error/60" : "border-outline"
+              }`}
           >
             <div className="flex justify-between items-center">
               <span className="text-xs text-error font-medium">Órdenes con Errores</span>
@@ -411,7 +416,6 @@ export default function DashboardOrdenes() {
             </div>
           </div>
 
-          {/* KPI 4: Filtro real últimas 24 horas */}
           <div className="bg-surface border border-outline rounded-xl p-gutter-md flex flex-col justify-between">
             <div className="flex justify-between items-center">
               <span className="text-xs text-on-surface-variant">Monto Procesado</span>
@@ -426,7 +430,6 @@ export default function DashboardOrdenes() {
           </div>
         </section>
 
-        {/* Estado de Servicios */}
         <section className="space-y-3">
           <div className="flex justify-between items-center text-xs">
             <span className="uppercase tracking-wider font-semibold text-on-surface-variant">
@@ -458,11 +461,10 @@ export default function DashboardOrdenes() {
                           {esGo ? "GO (Inventario & Stock)" : "PHP (Facturación & Despacho)"}
                         </span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${
-                            srv.activo
-                              ? "bg-success-container text-on-success-container"
-                              : "bg-error-container text-on-error-container"
-                          }`}
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${srv.activo
+                            ? "bg-success-container text-on-success-container"
+                            : "bg-error-container text-on-error-container"
+                            }`}
                         >
                           ● {srv.activo ? "ACTIVO" : "INACTIVO"}
                         </span>
@@ -475,19 +477,16 @@ export default function DashboardOrdenes() {
                     </div>
                   </div>
 
-                  {/* Switch Toggle con acceso total para el Operador */}
                   <button
                     type="button"
                     onClick={() => toggleServicio(srv.id, srv.activo)}
                     aria-label={`Alternar ${srv.nombreServicio}`}
-                    className={`w-11 h-6 rounded-full p-0.5 transition cursor-pointer ${
-                      srv.activo ? "bg-success" : "bg-surface-container-high border border-outline-variant"
-                    }`}
+                    className={`w-11 h-6 rounded-full p-0.5 transition cursor-pointer ${srv.activo ? "bg-success" : "bg-surface-container-high border border-outline-variant"
+                      }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                        srv.activo ? "translate-x-5" : "translate-x-0"
-                      }`}
+                      className={`w-5 h-5 rounded-full bg-white transition-transform ${srv.activo ? "translate-x-5" : "translate-x-0"
+                        }`}
                     />
                   </button>
                 </div>
@@ -496,11 +495,8 @@ export default function DashboardOrdenes() {
           </div>
         </section>
 
-        {/* Grid Principal: Órdenes + Formulario */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg flex-1 min-h-0 items-start">
-          {/* Columna Izquierda: Filtros y Listado */}
           <section className="lg:col-span-2 flex flex-col h-full min-h-0 space-y-gutter-md">
-            {/* Pestañas con contadores */}
             <div className="flex flex-wrap gap-6 border-b border-outline">
               {[
                 { key: "TODAS", label: "Todas", count: totalOrdenes },
@@ -513,21 +509,19 @@ export default function DashboardOrdenes() {
                   <button
                     key={tab.key}
                     onClick={() => setFiltroEstado(tab.key as any)}
-                    className={`pb-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
-                      activa
-                        ? "border-primary text-on-surface"
-                        : "border-transparent text-on-surface-variant hover:text-on-surface"
-                    }`}
+                    className={`pb-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${activa
+                      ? "border-primary text-on-surface"
+                      : "border-transparent text-on-surface-variant hover:text-on-surface"
+                      }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] ${
-                        activa
-                          ? "bg-primary text-on-primary"
-                          : tab.key === "CON_ERRORES" && tab.count > 0
+                      className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] ${activa
+                        ? "bg-primary text-on-primary"
+                        : tab.key === "CON_ERRORES" && tab.count > 0
                           ? "bg-error-container text-on-error-container"
                           : "bg-surface-container-high text-on-surface-variant"
-                      }`}
+                        }`}
                     >
                       {tab.count}
                     </span>
@@ -536,7 +530,6 @@ export default function DashboardOrdenes() {
               })}
             </div>
 
-            {/* Tarjetas de Órdenes */}
             <div className="space-y-gutter-12 flex-1 overflow-y-auto pr-2">
               {ordenesFiltradas.length === 0 ? (
                 <div className="bg-surface border border-outline rounded-xl p-8 text-center text-on-surface-variant text-sm">
@@ -546,28 +539,30 @@ export default function DashboardOrdenes() {
                 ordenesFiltradas.map((orden) => {
                   const tieneError = orden.estado === "CON_ERRORES";
                   const esPendiente = orden.estado === "PENDIENTE";
+                  const totalLogs = orden.logs?.length || 0;
+                  const intentos = Math.ceil(totalLogs / 2);
+                  const ultimosLogs = orden.logs?.slice(-2) || [];
+
                   return (
                     <div
                       key={orden.id}
-                      className={`bg-surface rounded-xl p-gutter-md space-y-3 border ${
-                        tieneError
-                          ? "border-error/40"
-                          : esPendiente
+                      className={`bg-surface rounded-xl p-gutter-md space-y-3 border ${tieneError
+                        ? "border-error/40"
+                        : esPendiente
                           ? "border-warning/40"
                           : "border-outline"
-                      }`}
+                        }`}
                     >
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2.5">
                           <span className="font-mono font-bold text-sm">{orden.numeroOrden}</span>
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${
-                              tieneError
-                                ? "bg-error-container text-on-error-container"
-                                : esPendiente
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${tieneError
+                              ? "bg-error-container text-on-error-container"
+                              : esPendiente
                                 ? "bg-warning-container text-warning"
                                 : "bg-success-container text-on-success-container"
-                            }`}
+                              }`}
                           >
                             ● {orden.estado}
                           </span>
@@ -590,22 +585,27 @@ export default function DashboardOrdenes() {
                       </div>
 
                       <div className="flex flex-wrap justify-between items-center gap-2 pt-1">
-                        <div className="flex gap-2 flex-wrap">
-                          {orden.logs?.map((log: any) => {
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {ultimosLogs.map((log: any) => {
                             const ok = log.estado === "EXITOSO";
                             return (
                               <span
                                 key={log.id}
-                                className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
-                                  ok
-                                    ? "bg-success-container/60 text-success"
-                                    : "bg-error-container/60 text-error"
-                                }`}
+                                className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${ok
+                                  ? "bg-success-container/60 text-success"
+                                  : "bg-error-container/60 text-error"
+                                  }`}
                               >
                                 {log.servicio}: {log.estado}
                               </span>
                             );
                           })}
+
+                          {intentos > 1 && (
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-high border border-outline text-on-surface-variant">
+                              🔄 {intentos} intentos
+                            </span>
+                          )}
                         </div>
 
                         {tieneError ? (
@@ -629,7 +629,6 @@ export default function DashboardOrdenes() {
             </div>
           </section>
 
-          {/* Columna Derecha: Crear Nueva Orden */}
           <aside className="bg-surface border border-outline rounded-xl p-gutter-lg">
             <div className="flex justify-between items-start mb-5">
               <div>
@@ -699,6 +698,17 @@ export default function DashboardOrdenes() {
                 <span className="material-symbols-outlined text-base">bolt</span>
                 {procesando ? "Procesando..." : "Generar Orden"}
               </button>
+              {stockDisponible === 0 && (
+                <button
+                  type="button"
+                  onClick={reabastecerStock}
+                  disabled={procesando}
+                  className="w-full bg-secondary/15 hover:bg-secondary/25 border border-secondary/40 text-secondary font-semibold py-2 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                >
+                  <span className="material-symbols-outlined text-sm">add_box</span>
+                  {procesando ? "Reabasteciendo..." : "Reabastecer +10 unidades"}
+                </button>
+              )}
             </form>
           </aside>
         </div>

@@ -43,3 +43,13 @@ model EstadoServicio {
   nombreServicio String  @unique
   activo         Boolean @default(true)
 }
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  rol       String   @default("OPERADOR")
+  iniciales String
+  creadoEn  DateTime @default(now())
+}

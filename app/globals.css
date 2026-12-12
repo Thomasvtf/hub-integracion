@@ -28,7 +28,7 @@ body {
 @import "tailwindcss";
 
 @theme {
-  /* Colores Omni Pro */
+  /* Colores Hub */
   --color-background: #0A0E1A;
   --color-on-background: #F8FAFC;
   --color-surface: #111827;
