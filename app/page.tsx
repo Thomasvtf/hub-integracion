@@ -23,6 +23,7 @@ export default function DashboardOrdenes() {
   const [procesando, setProcesando] = useState(false);
   const [filtroEstado, setFiltroEstado] = useState<"TODAS" | "COMPLETADA" | "CON_ERRORES" | "PENDIENTE">("TODAS");
   const [busqueda, setBusqueda] = useState("");
+  const [ordenAbiertaId, setOrdenAbiertaId] = useState<number | null>(null);
 
   useEffect(() => {
     const sesionGuardada = localStorage.getItem("hub_usuario");
@@ -53,19 +54,39 @@ export default function DashboardOrdenes() {
       }
 
       setUsuario(data);
-      localStorage.setItem("omni_usuario", JSON.stringify(data));
+      localStorage.setItem("hub_usuario", JSON.stringify(data));
     } catch {
       setErrorLogin("No se pudo conectar con el servidor.");
     }
   };
 
-  const cerrarSesion = () => {
-    setUsuario(null);
-    localStorage.removeItem("hub_usuario");
+  const cerrarSesion = async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    } finally {
+      localStorage.removeItem("hub_usuario");
+      setUsuario(null);
+    }
+  };
+
+  const fetchProtegido = async (url: string, options?: RequestInit) => {
+    const res = await fetch(url, options);
+
+    if (res.status === 401) {
+      localStorage.removeItem("hub_usuario"); // 👈 Tu clave real
+      setUsuario(null);
+      setErrorLogin("Tu sesión expiró. Inicia sesión de nuevo.");
+      return null;
+    }
+
+    return res;
   };
 
   const cargarOrdenes = async () => {
-    const res = await fetch("/api/ordenes");
+    const res = await fetchProtegido("/api/ordenes");
+    if (!res) return;
     setOrdenes(await res.json());
   };
 
@@ -151,7 +172,7 @@ export default function DashboardOrdenes() {
     if (!skuSeleccionado || procesando) return;
     setProcesando(true);
 
-    await fetch("/api/productos", {
+    const res = await fetchProtegido("/api/productos", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -159,6 +180,11 @@ export default function DashboardOrdenes() {
         cantidad: 10,
       }),
     });
+
+    if (!res) {
+      setProcesando(false);
+      return;
+    }
 
     await cargarProductos();
     setProcesando(false);
@@ -606,11 +632,44 @@ export default function DashboardOrdenes() {
                           })}
 
                           {intentos > 1 && (
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-high border border-outline text-on-surface-variant">
-                              🔄 {intentos} intentos
-                            </span>
+                            <button
+                              type="button"
+                              title={(orden.logs || [])
+                                .map((l: any, i: number) => `Intento ${Math.floor(i / 2) + 1} · ${l.servicio}: ${l.estado}`)
+                                .join("\n")}
+                              onClick={() =>
+                                setOrdenAbiertaId((prev) => (prev === orden.id ? null : orden.id))
+                              }
+                              className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-high border border-outline hover:border-primary text-on-surface-variant cursor-pointer transition"
+                            >
+                              🔄 {intentos} intentos {ordenAbiertaId === orden.id ? "▲" : "▼"}
+                            </button>
                           )}
                         </div>
+                        {ordenAbiertaId === orden.id && (
+                          <div className="mt-2 pt-2 border-t border-outline space-y-1.5">
+                            <p className="text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                              Historial de intentos
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {(orden.logs || []).map((log: any, index: number) => {
+                                const numIntento = Math.floor(index / 2) + 1;
+                                const ok = log.estado === "EXITOSO";
+                                return (
+                                  <span
+                                    key={log.id}
+                                    className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${ok
+                                      ? "bg-success-container/60 text-success"
+                                      : "bg-error-container/60 text-error"
+                                      }`}
+                                  >
+                                    #{numIntento} · {log.servicio}: {log.estado}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
 
                         {tieneError ? (
                           <button
