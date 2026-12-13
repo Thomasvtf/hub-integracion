@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { verificarTokenSesion } from "@/lib/auth";
+
 
 const crearOrdenSchema = z.object({
     numeroOrden: z.string().min(1, "El número de orden es obligatorio"),
@@ -12,7 +14,13 @@ const crearOrdenSchema = z.object({
         .max(50, "Máximo 50 unidades por orden"),
 });
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+    const token = request.cookies.get("hub_session")?.value;
+    const sesion = verificarTokenSesion(token);
+
+    if (!sesion) {
+        return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
     try {
         const body = await request.json();
         const datos = crearOrdenSchema.parse(body);
@@ -102,18 +110,24 @@ export async function POST(request: Request) {
     }
 }
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const estado = searchParams.get("estado"); // Devuelve texto o null
+export async function GET(request: NextRequest) {
+    const token = request.cookies.get("hub_session")?.value;
+    const sesion = verificarTokenSesion(token);
 
-  const ordenes = await prisma.orden.findMany({
-    where: estado ? { estado } : undefined, // 🔄 Si hay texto filtra; si es null pasa undefined
-    orderBy: { creadaEn: "desc" },
-    include: {
-      producto: true,
-      logs: true,
-    },
-  });
+    if (!sesion) {
+        return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+    const { searchParams } = new URL(request.url);
+    const estado = searchParams.get("estado"); // Devuelve texto o null
 
-  return NextResponse.json(ordenes, { status: 200 });
+    const ordenes = await prisma.orden.findMany({
+        where: estado ? { estado } : undefined, // 🔄 Si hay texto filtra; si es null pasa undefined
+        orderBy: { creadaEn: "desc" },
+        include: {
+            producto: true,
+            logs: true,
+        },
+    });
+
+    return NextResponse.json(ordenes, { status: 200 });
 }

@@ -1,8 +1,18 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { NextRequest, NextResponse } from "next/server";
+import { verificarTokenSesion } from "@/lib/auth";
 
-export async function GET() {
+
+
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get("hub_session")?.value;
+  const sesion = verificarTokenSesion(token);
+
+  if (!sesion) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
   const productos = await prisma.producto.findMany({
     orderBy: { id: "asc" },
   });
@@ -14,7 +24,13 @@ const reabastecerSchema = z.object({
   cantidad: z.number().int().positive().max(100),
 });
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
+  const token = request.cookies.get("hub_session")?.value;
+  const sesion = verificarTokenSesion(token);
+
+  if (!sesion) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { sku, cantidad } = reabastecerSchema.parse(body);

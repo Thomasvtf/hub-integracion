@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -29,13 +30,15 @@ async function main() {
     create: { nombreServicio: "PHP", activo: true },
   });
 
+  const passwordHash = await bcrypt.hash("123", 10);
+
   await prisma.usuario.upsert({
     where: { email: "operador@hub.com" },
-    update: {},
+    update: { password: passwordHash },
     create: {
       nombre: "Thomas Vargas",
       email: "operador@hub.com",
-      password: "123",
+      password: passwordHash,
       rol: "OPERADOR",
       iniciales: "LG",
     },
