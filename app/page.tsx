@@ -75,7 +75,7 @@ export default function DashboardOrdenes() {
     const res = await fetch(url, options);
 
     if (res.status === 401) {
-      localStorage.removeItem("hub_usuario"); // 👈 Tu clave real
+      localStorage.removeItem("hub_usuario");
       setUsuario(null);
       setErrorLogin("Tu sesión expiró. Inicia sesión de nuevo.");
       return null;
@@ -305,7 +305,7 @@ export default function DashboardOrdenes() {
   const totalEstimado = (productoActual?.precio || 0) * cantidad;
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-on-background flex flex-col">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-on-background flex flex-col">
       <header className="border-b border-outline bg-surface px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center text-primary">
@@ -336,7 +336,7 @@ export default function DashboardOrdenes() {
             />
           </div>
 
-          <div className="flex items-center gap-2 bg-surface-container border border-outline rounded-full pl-1.5 pr-2 py-1">
+          <div className="flex items-center gap-2 bg-surface-container border border-outline rounded-full pl-1.5 pr-2 py-1 shrink-0">
             <span className="w-6 h-6 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
               {usuario.iniciales}
             </span>
@@ -355,7 +355,7 @@ export default function DashboardOrdenes() {
         </div>
       </header>
 
-      <main className="max-w-7xl w-full mx-auto p-gutter-lg flex-1 flex flex-col gap-gutter-lg overflow-hidden">
+      <main className="max-w-7xl w-full mx-auto p-gutter-lg flex-1 flex flex-col gap-gutter-lg lg:overflow-hidden">
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
           {(() => {
             const ultimas = ordenes.slice(0, 6).reverse();
@@ -363,12 +363,12 @@ export default function DashboardOrdenes() {
             const puntos =
               ultimas.length > 1
                 ? ultimas
-                  .map((o, i) => {
-                    const x = 2 + (i / (ultimas.length - 1)) * 60;
-                    const y = 28 - (o.total / maxTotal) * 22;
-                    return `${x.toFixed(1)},${y.toFixed(1)}`;
-                  })
-                  .join(" ")
+                    .map((o, i) => {
+                      const x = 2 + (i / (ultimas.length - 1)) * 60;
+                      const y = 28 - (o.total / maxTotal) * 22;
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(" ")
                 : "2,24 62,24";
 
             return (
@@ -426,8 +426,9 @@ export default function DashboardOrdenes() {
           </div>
 
           <div
-            className={`bg-surface rounded-xl p-gutter-md flex flex-col justify-between border ${ordenesConError > 0 ? "border-error/60" : "border-outline"
-              }`}
+            className={`bg-surface rounded-xl p-gutter-md flex flex-col justify-between border ${
+              ordenesConError > 0 ? "border-error/60" : "border-outline"
+            }`}
           >
             <div className="flex justify-between items-center">
               <span className="text-xs text-error font-medium">Órdenes con Errores</span>
@@ -477,24 +478,25 @@ export default function DashboardOrdenes() {
               return (
                 <div
                   key={srv.id}
-                  className="bg-surface border border-outline rounded-xl p-gutter-md flex items-center justify-between"
+                  className="bg-surface border border-outline rounded-xl p-gutter-md flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-surface-container-high border border-outline flex items-center justify-center text-secondary">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-container-high border border-outline flex items-center justify-center text-secondary">
                       <span className="material-symbols-outlined">
                         {esGo ? "inventory_2" : "local_shipping"}
                       </span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center flex-wrap gap-1.5">
                         <span className="font-semibold text-sm">
                           {esGo ? "GO (Inventario & Stock)" : "PHP (Facturación & Despacho)"}
                         </span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${srv.activo
-                            ? "bg-success-container text-on-success-container"
-                            : "bg-error-container text-on-error-container"
-                            }`}
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap shrink-0 ${
+                            srv.activo
+                              ? "bg-success-container text-on-success-container"
+                              : "bg-error-container text-on-error-container"
+                          }`}
                         >
                           ● {srv.activo ? "ACTIVO" : "INACTIVO"}
                         </span>
@@ -511,12 +513,14 @@ export default function DashboardOrdenes() {
                     type="button"
                     onClick={() => toggleServicio(srv.id, srv.activo)}
                     aria-label={`Alternar ${srv.nombreServicio}`}
-                    className={`w-11 h-6 rounded-full p-0.5 transition cursor-pointer ${srv.activo ? "bg-success" : "bg-surface-container-high border border-outline-variant"
-                      }`}
+                    className={`w-11 h-6 shrink-0 rounded-full p-0.5 transition cursor-pointer ${
+                      srv.activo ? "bg-success" : "bg-surface-container-high border border-outline-variant"
+                    }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-full bg-white transition-transform ${srv.activo ? "translate-x-5" : "translate-x-0"
-                        }`}
+                      className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                        srv.activo ? "translate-x-5" : "translate-x-0"
+                      }`}
                     />
                   </button>
                 </div>
@@ -526,7 +530,7 @@ export default function DashboardOrdenes() {
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg flex-1 min-h-0 items-start">
-          <section className="lg:col-span-2 flex flex-col h-full min-h-0 space-y-gutter-md">
+          <section className="order-2 lg:order-1 lg:col-span-2 flex flex-col lg:h-full lg:min-h-0 space-y-gutter-md">
             <div className="flex flex-wrap gap-6 border-b border-outline">
               {[
                 { key: "TODAS", label: "Todas", count: totalOrdenes },
@@ -539,19 +543,21 @@ export default function DashboardOrdenes() {
                   <button
                     key={tab.key}
                     onClick={() => setFiltroEstado(tab.key as any)}
-                    className={`pb-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${activa
-                      ? "border-primary text-on-surface"
-                      : "border-transparent text-on-surface-variant hover:text-on-surface"
-                      }`}
+                    className={`pb-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
+                      activa
+                        ? "border-primary text-on-surface"
+                        : "border-transparent text-on-surface-variant hover:text-on-surface"
+                    }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] ${activa
-                        ? "bg-primary text-on-primary"
-                        : tab.key === "CON_ERRORES" && tab.count > 0
-                          ? "bg-error-container text-on-error-container"
-                          : "bg-surface-container-high text-on-surface-variant"
-                        }`}
+                      className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] ${
+                        activa
+                          ? "bg-primary text-on-primary"
+                          : tab.key === "CON_ERRORES" && tab.count > 0
+                            ? "bg-error-container text-on-error-container"
+                            : "bg-surface-container-high text-on-surface-variant"
+                      }`}
                     >
                       {tab.count}
                     </span>
@@ -560,7 +566,7 @@ export default function DashboardOrdenes() {
               })}
             </div>
 
-            <div className="space-y-gutter-12 flex-1 overflow-y-auto pr-2">
+            <div className="space-y-gutter-12 flex-1 lg:overflow-y-auto lg:pr-2">
               {ordenesFiltradas.length === 0 ? (
                 <div className="bg-surface border border-outline rounded-xl p-8 text-center text-on-surface-variant text-sm">
                   No hay órdenes existentes
@@ -576,23 +582,25 @@ export default function DashboardOrdenes() {
                   return (
                     <div
                       key={orden.id}
-                      className={`bg-surface rounded-xl p-gutter-md space-y-3 border ${tieneError
-                        ? "border-error/40"
-                        : esPendiente
-                          ? "border-warning/40"
-                          : "border-outline"
-                        }`}
+                      className={`bg-surface rounded-xl p-gutter-md space-y-3 border ${
+                        tieneError
+                          ? "border-error/40"
+                          : esPendiente
+                            ? "border-warning/40"
+                            : "border-outline"
+                      }`}
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap justify-between items-center gap-2">
                         <div className="flex items-center gap-2.5">
                           <span className="font-mono font-bold text-sm">{orden.numeroOrden}</span>
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold ${tieneError
-                              ? "bg-error-container text-on-error-container"
-                              : esPendiente
-                                ? "bg-warning-container text-warning"
-                                : "bg-success-container text-on-success-container"
-                              }`}
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap ${
+                              tieneError
+                                ? "bg-error-container text-on-error-container"
+                                : esPendiente
+                                  ? "bg-warning-container text-warning"
+                                  : "bg-success-container text-on-success-container"
+                            }`}
                           >
                             ● {orden.estado}
                           </span>
@@ -611,7 +619,9 @@ export default function DashboardOrdenes() {
                             SKU-{orden.producto?.sku}
                           </p>
                         </div>
-                        <p className="font-mono font-bold text-base">${orden.total.toFixed(2)} USD</p>
+                        <p className="font-mono font-bold text-base whitespace-nowrap">
+                          ${orden.total.toFixed(2)} USD
+                        </p>
                       </div>
 
                       <div className="flex flex-wrap justify-between items-center gap-2 pt-1">
@@ -621,10 +631,11 @@ export default function DashboardOrdenes() {
                             return (
                               <span
                                 key={log.id}
-                                className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${ok
-                                  ? "bg-success-container/60 text-success"
-                                  : "bg-error-container/60 text-error"
-                                  }`}
+                                className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
+                                  ok
+                                    ? "bg-success-container/60 text-success"
+                                    : "bg-error-container/60 text-error"
+                                }`}
                               >
                                 {log.servicio}: {log.estado}
                               </span>
@@ -647,7 +658,7 @@ export default function DashboardOrdenes() {
                           )}
                         </div>
                         {ordenAbiertaId === orden.id && (
-                          <div className="mt-2 pt-2 border-t border-outline space-y-1.5">
+                          <div className="mt-2 pt-2 border-t border-outline space-y-1.5 w-full">
                             <p className="text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
                               Historial de intentos
                             </p>
@@ -658,10 +669,11 @@ export default function DashboardOrdenes() {
                                 return (
                                   <span
                                     key={log.id}
-                                    className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${ok
-                                      ? "bg-success-container/60 text-success"
-                                      : "bg-error-container/60 text-error"
-                                      }`}
+                                    className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
+                                      ok
+                                        ? "bg-success-container/60 text-success"
+                                        : "bg-error-container/60 text-error"
+                                    }`}
                                   >
                                     #{numIntento} · {log.servicio}: {log.estado}
                                   </span>
@@ -692,7 +704,7 @@ export default function DashboardOrdenes() {
             </div>
           </section>
 
-          <aside className="bg-surface border border-outline rounded-xl p-gutter-lg">
+          <aside className="order-1 lg:order-2 bg-surface border border-outline rounded-xl p-gutter-lg">
             <div className="flex justify-between items-start mb-5">
               <div>
                 <h2 className="font-headline text-base font-bold">Crear Nueva Orden</h2>
